@@ -1,0 +1,74 @@
+<Window x:Class="FluidOpt.App.GlassDialog"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        WindowStyle="None"
+        AllowsTransparency="True"
+        Background="Transparent"
+        ResizeMode="NoResize"
+        ShowInTaskbar="False"
+        SizeToContent="WidthAndHeight"
+        MinWidth="390"
+        MaxWidth="520"
+        Opacity="0"
+        KeyDown="Window_KeyDown">
+
+    <Border x:Name="RootBorder"
+            Background="{DynamicResource PopupBg}"
+            BorderBrush="{DynamicResource GlassSpecularBorder}"
+            BorderThickness="1.2"
+            CornerRadius="18"
+            Margin="12"
+            MouseLeftButtonDown="RootBorder_MouseLeftButtonDown">
+        <Grid ClipToBounds="True">
+            <Grid Margin="20,18,20,18">
+                <Grid.RowDefinitions>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                    <RowDefinition Height="Auto"/>
+                </Grid.RowDefinitions>
+
+                <!-- Header -->
+                <Grid Grid.Row="0" Margin="0,0,0,12">
+                    <Grid.ColumnDefinitions>
+                        <ColumnDefinition Width="Auto"/>
+                        <ColumnDefinition Width="*"/>
+                        <ColumnDefinition Width="Auto"/>
+                    </Grid.ColumnDefinitions>
+
+                    <Border x:Name="IconBadge" Width="34" Height="34" CornerRadius="10"
+                            Background="#2822D3EE" BorderBrush="#6622D3EE" BorderThickness="1"
+                            VerticalAlignment="Center" Margin="0,0,12,0">
+                        <TextBlock x:Name="IconGlyph" Text="i" FontSize="16" FontWeight="Bold"
+                                   Foreground="#FF22D3EE" HorizontalAlignment="Center" VerticalAlignment="Center"/>
+                    </Border>
+
+                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                        <TextBlock x:Name="TitleText" Text="Flash Optimizer" FontSize="15.5" FontWeight="SemiBold" TextWrapping="Wrap"/>
+                        <TextBlock Text="Zero Bloat. Pure Speed." FontSize="10.5" Foreground="{DynamicResource TextSecondary}" Margin="0,1,0,0"/>
+                    </StackPanel>
+
+                    <Button Grid.Column="2" Content="✕" Width="28" Height="28" Padding="0"
+                            Style="{DynamicResource SecondaryButton}" FontSize="11"
+                            VerticalAlignment="Top" Click="CloseXBtn_Click" Margin="10,0,0,0"/>
+                </Grid>
+
+                <!-- Message Body -->
+                <Border Grid.Row="1" Background="{DynamicResource GlassCardBg}" BorderBrush="{DynamicResource GlassBorderSubtle}"
+                        BorderThickness="1" CornerRadius="12" Padding="14,12" Margin="0,0,0,16">
+                    <ScrollViewer MaxHeight="260" VerticalScrollBarVisibility="Auto">
+                        <TextBlock x:Name="MessageText" Text="" FontSize="13" LineHeight="19.5"
+                                   Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap"/>
+                    </ScrollViewer>
+                </Border>
+
+                <!-- Action Buttons -->
+                <StackPanel Grid.Row="2" Orientation="Horizontal" HorizontalAlignment="Right">
+                    <Button x:Name="SecondaryBtn" Content="No" MinWidth="92" Padding="14,8"
+                            Style="{DynamicResource SecondaryButton}" Click="SecondaryBtn_Click" Margin="0,0,8,0"/>
+                    <Button x:Name="PrimaryBtn" Content="Yes" MinWidth="104" Padding="16,8"
+                            Style="{DynamicResource PrimaryButton}" Click="PrimaryBtn_Click"/>
+                </StackPanel>
+            </Grid>
+        </Grid>
+    </Border>
+</Window>

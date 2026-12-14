@@ -1,0 +1,959 @@
+<Window x:Class="FluidOpt.App.MainWindow"
+        xmlns="http://schemas.microsoft.com/winfx/2006/xaml/presentation"
+        xmlns:x="http://schemas.microsoft.com/winfx/2006/xaml"
+        Title="Flash Optimizer"
+        Icon="pack://application:,,,/FlashOptimizer;component/Assets/flash_optimizer.ico"
+        Width="1220" Height="770" MinWidth="1000" MinHeight="640"
+        WindowStartupLocation="CenterScreen"
+        Background="{DynamicResource BgCanvas}">
+
+    <WindowChrome.WindowChrome>
+        <WindowChrome CaptionHeight="54" ResizeBorderThickness="6" GlassFrameThickness="1" UseAeroCaptionButtons="False"/>
+    </WindowChrome.WindowChrome>
+
+    <Grid>
+        <Grid x:Name="RootShellGrid" Margin="12" Opacity="1">
+            <Grid.RowDefinitions>
+                <RowDefinition Height="Auto"/>
+                <RowDefinition Height="*"/>
+            </Grid.RowDefinitions>
+
+            <!-- TOP LIQUID GLASS BAR -->
+            <Border Grid.Row="0" Style="{DynamicResource LiquidGlassPanel}" MinHeight="46" Padding="14,7" Margin="0,0,0,10" CornerRadius="14">
+                <Grid>
+                    <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                        <Image Width="24" Height="24" RenderOptions.BitmapScalingMode="HighQuality" Margin="0,0,10,0">
+                            <Image.Source>
+                                <BitmapImage UriSource="pack://application:,,,/FlashOptimizer;component/Assets/flash_optimizer_256.png" DecodePixelWidth="48"/>
+                            </Image.Source>
+                        </Image>
+                        <TextBlock Text="Flash Optimizer" FontSize="15" FontWeight="Bold" VerticalAlignment="Center"/>
+                        <TextBlock Text="Zero Bloat. Pure Speed." FontSize="11.5" Foreground="{DynamicResource AccentPrimary}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="10,1,0,0"/>
+                        <Border x:Name="ElevationBadge" CornerRadius="7" Padding="8,2" Margin="12,0,0,0" VerticalAlignment="Center" Background="#FF132A20" BorderBrush="#FF1F5138" BorderThickness="1">
+                            <TextBlock x:Name="ElevationBadgeText" Text="ADMIN" FontSize="10" FontWeight="Bold" Foreground="#FF4ADE80"/>
+                        </Border>
+                    </StackPanel>
+
+                    <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center" WindowChrome.IsHitTestVisibleInChrome="True">
+                        <Button x:Name="HeaderFocusBoostBtn" Content="Focus Boost: OFF" Style="{DynamicResource SecondaryButton}" Padding="11,4" FontSize="11.5" Margin="0,0,8,0" Click="FocusBoostToggleBtn_Click"/>
+                        <Button x:Name="ThemeToggleBtn" Content="Light Theme" Style="{DynamicResource SecondaryButton}" Padding="10,4" FontSize="11.5" Margin="0,0,8,0" Click="ThemeToggleBtn_Click"/>
+                        <Button Content="Tray" ToolTip="Hide to System Tray" Style="{DynamicResource SecondaryButton}" Padding="10,4" FontSize="11.5" Margin="0,0,6,0" Click="MinimizeToTrayBtn_Click"/>
+                        <Button Content="—" Style="{DynamicResource ChromeIconButton}" Click="MinimizeWindowBtn_Click"/>
+                        <Button Content="□" Style="{DynamicResource ChromeIconButton}" Click="MaximizeWindowBtn_Click"/>
+                        <Button Content="✕" Style="{DynamicResource ChromeIconButton}" Click="CloseWindowBtn_Click"/>
+                    </StackPanel>
+                </Grid>
+            </Border>
+
+            <!-- MAIN 2-PANE STRUCTURE -->
+            <Grid Grid.Row="1">
+                <Grid.ColumnDefinitions>
+                    <ColumnDefinition Width="220"/>
+                    <ColumnDefinition Width="*"/>
+                </Grid.ColumnDefinitions>
+
+                <!-- LEFT SIDEBAR (4 CLEAN WORKSPACES) -->
+                <Border Grid.Column="0" Style="{DynamicResource LiquidGlassPanel}" Margin="0,0,12,0" Padding="12,14">
+                    <Grid>
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                            <RowDefinition Height="Auto"/>
+                        </Grid.RowDefinitions>
+
+                        <Border Grid.Row="0" Style="{DynamicResource LiquidGlassCard}" Padding="12" Margin="0,0,0,14">
+                            <StackPanel>
+                                <TextBlock Text="HEALTH SCORE" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}"/>
+                                <Grid Margin="0,4,0,4">
+                                    <TextBlock x:Name="HealthScoreText" Text="--" FontSize="27" FontWeight="Bold" Foreground="{DynamicResource AccentPrimary}"/>
+                                    <TextBlock x:Name="HealthGradeText" Text="--" FontSize="11.5" FontWeight="SemiBold" VerticalAlignment="Bottom" HorizontalAlignment="Right" Margin="0,0,0,5"/>
+                                </Grid>
+                                <ProgressBar x:Name="HealthScoreBar" Height="5" Minimum="0" Maximum="100" Value="0" Foreground="{DynamicResource AccentPrimary}" Background="{DynamicResource GlassInputBg}" BorderThickness="0"/>
+                                <Button Content="1-Click Auto-Optimize" Style="{DynamicResource PrimaryButton}" Padding="8,5" FontSize="11.5" Margin="0,10,0,0" Click="PresetBalancedBtn_Click"/>
+                            </StackPanel>
+                        </Border>
+
+                        <StackPanel Grid.Row="1">
+                            <RadioButton x:Name="NavHome" Content="Home" Style="{DynamicResource NavButton}" IsChecked="True" Checked="Nav_Checked"/>
+                            <RadioButton x:Name="NavOptimize" Content="Optimize" Style="{DynamicResource NavButton}" Checked="Nav_Checked"/>
+                            <RadioButton x:Name="NavCleanBoost" Content="Clean &amp; Boost" Style="{DynamicResource NavButton}" Checked="Nav_Checked"/>
+                            <RadioButton x:Name="NavLabSafety" Content="Lab &amp; Safety" Style="{DynamicResource NavButton}" Checked="Nav_Checked"/>
+                            <RadioButton x:Name="NavAbout" Content="About" Style="{DynamicResource NavButton}" Checked="Nav_Checked"/>
+                        </StackPanel>
+
+                        <StackPanel Grid.Row="2">
+                            <CheckBox x:Name="ExpertUnlockCheck" Content="Expert Mode (Edge/Store)" Margin="4,0,0,8" FontSize="11.5" Checked="ExpertUnlockCheck_Changed" Unchecked="ExpertUnlockCheck_Changed"/>
+                            <CheckBox x:Name="MinimizeToTrayCheck" IsChecked="True" Content="Minimize to Tray" FontSize="11.5" Margin="4,0,0,10"/>
+                            <Button Content="Restart Explorer" Style="{DynamicResource SecondaryButton}" Click="RestartExplorerBtn_Click"/>
+                        </StackPanel>
+                    </Grid>
+                </Border>
+
+                <!-- RIGHT STAGE -->
+                <Grid Grid.Column="1">
+                    <Grid.RowDefinitions>
+                        <RowDefinition Height="Auto"/>
+                        <RowDefinition Height="*"/>
+                        <RowDefinition Height="Auto"/>
+                    </Grid.RowDefinitions>
+
+                    <!-- Toast + Busy Bar -->
+                    <StackPanel Grid.Row="0">
+                        <ProgressBar x:Name="BusyProgressBar" Height="3" IsIndeterminate="False" Visibility="Collapsed"
+                                     Foreground="{DynamicResource AccentPrimary}" Background="Transparent" BorderThickness="0" Margin="0,0,0,6"/>
+                        <Border x:Name="ToastBanner" Visibility="Collapsed" CornerRadius="11" Padding="12,7" Margin="0,0,0,8" BorderThickness="1" Background="#2822C55E" BorderBrush="#7722C55E">
+                            <Grid>
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                    <ColumnDefinition Width="Auto"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="ToastBadge" Background="#FF22C55E" CornerRadius="6" Padding="8,2" VerticalAlignment="Center" Margin="0,0,10,0">
+                                    <TextBlock x:Name="ToastBadgeText" Text="OK" FontSize="10" FontWeight="Bold" Foreground="#FF04101C"/>
+                                </Border>
+                                <TextBlock x:Name="ToastMessageText" Grid.Column="1" Text="" FontSize="12" VerticalAlignment="Center" TextWrapping="Wrap"/>
+                                <Button Grid.Column="2" Content="Dismiss" Style="{DynamicResource SecondaryButton}" Padding="9,3" FontSize="11" Click="DismissToastBtn_Click" Margin="10,0,0,0"/>
+                            </Grid>
+                        </Border>
+                    </StackPanel>
+
+                    <!-- SECTION 1: HOME (COMMAND CENTER) -->
+                    <ScrollViewer x:Name="ViewHome" Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <Border Style="{DynamicResource LiquidGlassPanel}" Padding="16,12" Margin="0,0,0,10">
+                                <Grid>
+                                    <StackPanel>
+                                        <TextBlock Text="Command Center" FontSize="19" FontWeight="SemiBold"/>
+                                        <TextBlock x:Name="HardwareSummaryText" Text="Detecting hardware..." Foreground="{DynamicResource TextSecondary}" FontSize="12" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                    <Button Content="Full Scan" Style="{DynamicResource PrimaryButton}" HorizontalAlignment="Right" VerticalAlignment="Center" Click="ScanAllAdvisorBtn_Click"/>
+                                </Grid>
+                            </Border>
+
+                            <UniformGrid Columns="4" Margin="0,0,0,10">
+                                <Border Style="{DynamicResource LiquidGlassPanel}" Margin="0,0,10,0" Padding="14">
+                                    <StackPanel>
+                                        <TextBlock Text="CPU" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}"/>
+                                        <TextBlock x:Name="MetricCpuText" Text="0.0%" FontSize="24" FontWeight="Bold" Foreground="{DynamicResource AccentPrimary}" Margin="0,4,0,4"/>
+                                        <ProgressBar x:Name="MetricCpuBar" Height="5" Maximum="100" Value="0" Foreground="{DynamicResource AccentPrimary}" Background="{DynamicResource GlassInputBg}" BorderThickness="0" Margin="0,0,0,4"/>
+                                        <TextBlock x:Name="MetricCoresText" Text="--" FontSize="11" Foreground="{DynamicResource TextSecondary}"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{DynamicResource LiquidGlassPanel}" Margin="0,0,10,0" Padding="14">
+                                    <StackPanel>
+                                        <TextBlock Text="MEMORY" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}"/>
+                                        <TextBlock x:Name="MetricRamText" Text="-- / -- GB" FontSize="19" FontWeight="Bold" Margin="0,5,0,5"/>
+                                        <ProgressBar x:Name="MetricRamBar" Height="5" Maximum="100" Value="0" Foreground="{DynamicResource AccentSecondary}" Background="{DynamicResource GlassInputBg}" BorderThickness="0" Margin="0,0,0,4"/>
+                                        <TextBlock x:Name="MetricRamAvailText" Text="-- free" FontSize="11" Foreground="{DynamicResource TextSecondary}"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{DynamicResource LiquidGlassPanel}" Margin="0,0,10,0" Padding="14">
+                                    <StackPanel>
+                                        <TextBlock Text="PROCESSES" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}"/>
+                                        <TextBlock x:Name="MetricProcsText" Text="--" FontSize="24" FontWeight="Bold" Margin="0,4,0,4"/>
+                                        <TextBlock x:Name="MetricHandlesText" Text="--" FontSize="11" Foreground="{DynamicResource TextSecondary}" Margin="0,5,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{DynamicResource LiquidGlassPanel}" Padding="14">
+                                    <StackPanel>
+                                        <TextBlock Text="APPLIED TWEAKS" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}"/>
+                                        <TextBlock x:Name="MetricAppliedCountText" Text="-- / --" FontSize="23" FontWeight="Bold" Foreground="#FF4ADE80" Margin="0,4,0,4"/>
+                                        <TextBlock x:Name="MetricUptimeText" Text="--" FontSize="11" Foreground="{DynamicResource TextSecondary}" Margin="0,5,0,0"/>
+                                    </StackPanel>
+                                </Border>
+                            </UniformGrid>
+
+                            <Grid Margin="0,0,0,10">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="1.25*"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+
+                                <Border Grid.Column="0" Style="{DynamicResource LiquidGlassPanel}" Margin="0,0,10,0">
+                                    <StackPanel>
+                                        <TextBlock Text="Power Plan" FontSize="14" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                                        <UniformGrid Columns="4">
+                                            <Button Content="Saver" Style="{DynamicResource SecondaryButton}" Margin="0,0,6,0" Click="PowerSaverBtn_Click"/>
+                                            <Button Content="Balanced" Style="{DynamicResource SecondaryButton}" Margin="0,0,6,0" Click="PowerBalancedBtn_Click"/>
+                                            <Button Content="High Perf" Style="{DynamicResource SecondaryButton}" Margin="0,0,6,0" Click="PowerHighBtn_Click"/>
+                                            <Button Content="Ultimate" Style="{DynamicResource PrimaryButton}" Click="PowerUltimateBtn_Click"/>
+                                        </UniformGrid>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Grid.Column="1" Style="{DynamicResource LiquidGlassPanel}">
+                                    <StackPanel>
+                                        <Grid Margin="0,0,0,8">
+                                            <TextBlock Text="Live Kernel Boost" FontSize="14" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                            <TextBlock x:Name="TimerBadgeText" Text="1.000 ms" FontSize="11.5" FontWeight="Bold" Foreground="{DynamicResource AccentPrimary}" HorizontalAlignment="Right" VerticalAlignment="Center"/>
+                                        </Grid>
+                                        <UniformGrid Columns="2">
+                                            <Button x:Name="CardFocusBoostBtn" Content="Focus Boost" Style="{DynamicResource PrimaryButton}" Margin="0,0,6,0" Click="FocusBoostToggleBtn_Click"/>
+                                            <Button x:Name="PrecisionTimerBtn" Content="0.5ms Timer" Style="{DynamicResource SecondaryButton}" Click="PrecisionTimerBtn_Click"/>
+                                        </UniformGrid>
+                                    </StackPanel>
+                                </Border>
+                            </Grid>
+
+                            <UniformGrid Columns="3" Margin="0,0,0,10">
+                                <Border Style="{DynamicResource LiquidGlassPanel}" Margin="0,0,10,0">
+                                    <StackPanel>
+                                        <Border Background="#2822C55E" CornerRadius="7" Padding="8,2" HorizontalAlignment="Left">
+                                            <TextBlock Text="SAFE" Foreground="#FF4ADE80" FontSize="10" FontWeight="Bold"/>
+                                        </Border>
+                                        <TextBlock Text="Safe Essentials" FontSize="15" FontWeight="SemiBold" Margin="0,8,0,3"/>
+                                        <TextBlock Text="Copilot, Widgets, Ads, Explorer &amp; Menus." Foreground="{DynamicResource TextSecondary}" FontSize="11.5" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                                        <Button Content="Preview &amp; Apply" Style="{DynamicResource PrimaryButton}" Click="PresetSafeBtn_Click"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{DynamicResource LiquidGlassPanel}" Margin="0,0,10,0">
+                                    <StackPanel>
+                                        <Border Background="#28F59E0B" CornerRadius="7" Padding="8,2" HorizontalAlignment="Left">
+                                            <TextBlock Text="RECOMMENDED" Foreground="#FFFBBF24" FontSize="10" FontWeight="Bold"/>
+                                        </Border>
+                                        <TextBlock Text="Balanced Smooth" FontSize="15" FontWeight="SemiBold" Margin="0,8,0,3"/>
+                                        <TextBlock Text="Safe + Bloat Apps, HAGS, Raw Mouse &amp; 1.1.1.1." Foreground="{DynamicResource TextSecondary}" FontSize="11.5" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                                        <Button Content="Preview &amp; Apply" Style="{DynamicResource PrimaryButton}" Click="PresetBalancedBtn_Click"/>
+                                    </StackPanel>
+                                </Border>
+                                <Border Style="{DynamicResource LiquidGlassPanel}">
+                                    <StackPanel>
+                                        <Border Background="#28F97316" CornerRadius="7" Padding="8,2" HorizontalAlignment="Left">
+                                            <TextBlock Text="MAX PERFORMANCE" Foreground="#FFFB923C" FontSize="10" FontWeight="Bold"/>
+                                        </Border>
+                                        <TextBlock Text="Aggressive / Gaming" FontSize="15" FontWeight="SemiBold" Margin="0,8,0,3"/>
+                                        <TextBlock Text="Balanced + Xbox, Spooler, Search &amp; MMCSS." Foreground="{DynamicResource TextSecondary}" FontSize="11.5" TextWrapping="Wrap" Margin="0,0,0,10"/>
+                                        <Button Content="Preview &amp; Apply" Style="{DynamicResource SecondaryButton}" Click="PresetAggressiveBtn_Click"/>
+                                    </StackPanel>
+                                </Border>
+                            </UniformGrid>
+
+                            <Border Style="{DynamicResource LiquidGlassPanel}" Padding="14,10">
+                                <Grid>
+                                    <StackPanel Margin="0,0,150,0">
+                                        <TextBlock x:Name="GuardrailSummaryText" Text="Hardware profile..." FontSize="12" FontWeight="SemiBold"/>
+                                        <TextBlock x:Name="ImpactCardText" Text="No changes applied yet." Foreground="{DynamicResource TextSecondary}" FontSize="11.5" Margin="0,2,0,0" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                    <Button Content="Drain Analyzer" Style="{DynamicResource SecondaryButton}" HorizontalAlignment="Right" VerticalAlignment="Center" Click="GoToCleanBoostBtn_Click"/>
+                                </Grid>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- SECTION 2: OPTIMIZE (MASTER-DETAIL WITH TOGGLE SWITCHES) -->
+                    <Grid x:Name="ViewOptimize" Grid.Row="1" Visibility="Collapsed">
+                        <Grid.ColumnDefinitions>
+                            <ColumnDefinition Width="196"/>
+                            <ColumnDefinition Width="*"/>
+                        </Grid.ColumnDefinitions>
+
+                        <!-- Left Category Master List -->
+                        <Border Grid.Column="0" Style="{DynamicResource LiquidGlassPanel}" Padding="8" Margin="0,0,10,0">
+                            <ScrollViewer VerticalScrollBarVisibility="Auto">
+                                <StackPanel x:Name="CategoryTabStrip">
+                                    <RadioButton x:Name="TabCatAll" Content="All" Tag="ALL" Style="{DynamicResource MasterCatButton}" IsChecked="True" Checked="CategoryTab_Checked"/>
+                                    <RadioButton x:Name="TabCatBloat" Content="Bloatware" Tag="BloatwareAndApps" Style="{DynamicResource MasterCatButton}" Checked="CategoryTab_Checked"/>
+                                    <RadioButton x:Name="TabCatPrivacy" Content="Privacy" Tag="TelemetryAndPrivacy" Style="{DynamicResource MasterCatButton}" Checked="CategoryTab_Checked"/>
+                                    <RadioButton x:Name="TabCatUi" Content="UI &amp; Explorer" Tag="UiAndExplorer" Style="{DynamicResource MasterCatButton}" Checked="CategoryTab_Checked"/>
+                                    <RadioButton x:Name="TabCatPerf" Content="Power &amp; RAM" Tag="PerformanceAndPower" Style="{DynamicResource MasterCatButton}" Checked="CategoryTab_Checked"/>
+                                    <RadioButton x:Name="TabCatGaming" Content="Gaming &amp; Input" Tag="InputAndGaming" Style="{DynamicResource MasterCatButton}" Checked="CategoryTab_Checked"/>
+                                    <RadioButton x:Name="TabCatServices" Content="Services" Tag="ServicesAndStartup" Style="{DynamicResource MasterCatButton}" Checked="CategoryTab_Checked"/>
+                                    <RadioButton x:Name="TabCatNetwork" Content="Network" Tag="NetworkAndDns" Style="{DynamicResource MasterCatButton}" Checked="CategoryTab_Checked"/>
+                                    <RadioButton x:Name="TabCatStorage" Content="Storage" Tag="StorageAndNtfs" Style="{DynamicResource MasterCatButton}" Checked="CategoryTab_Checked"/>
+                                    <RadioButton x:Name="TabCatUpdates" Content="Updates &amp; Security" Tag="WindowsUpdateAndSecurity" Style="{DynamicResource MasterCatButton}" Checked="CategoryTab_Checked"/>
+                                    <RadioButton x:Name="TabCatExpert" Content="Expert Mode" Tag="EXPERT" Style="{DynamicResource MasterCatButton}" Checked="CategoryTab_Checked"/>
+                                </StackPanel>
+                            </ScrollViewer>
+                        </Border>
+
+                        <!-- Right Detail List with Toggle Switches & Pending Staging Bar -->
+                        <Grid Grid.Column="1">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                                <RowDefinition Height="Auto"/>
+                            </Grid.RowDefinitions>
+
+                            <!-- Redesigned Optimize Command Bar -->
+                            <Border Grid.Row="0" Style="{DynamicResource LiquidGlassPanel}" Padding="12,10" Margin="0,0,0,10">
+                                <StackPanel>
+                                    <Grid>
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                            <ColumnDefinition Width="125"/>
+                                            <ColumnDefinition Width="118"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel VerticalAlignment="Center" Margin="2,0,12,0">
+                                            <TextBlock x:Name="ActiveCategoryTitleText" Text="All" FontSize="15" FontWeight="SemiBold"/>
+                                            <TextBlock x:Name="TweakVisibleCountText" Text="Showing 0 tweaks" FontSize="11" Foreground="{DynamicResource TextSecondary}"/>
+                                        </StackPanel>
+                                        <TextBox x:Name="TweakSearchBox" Grid.Column="1" Style="{DynamicResource FluentTextBox}" TextChanged="TweakFilter_Changed" ToolTip="Search tweaks by name or keyword" Margin="0,0,6,0"/>
+                                        <Button x:Name="ClearTweakSearchBtn" Grid.Column="2" Content="Clear" Style="{DynamicResource SecondaryButton}" Padding="9,5" FontSize="11" Click="ClearTweakSearchBtn_Click" Margin="0,0,8,0"/>
+                                        <ComboBox x:Name="StateFilterCombo" Grid.Column="3" SelectionChanged="TweakFilter_Changed" Margin="0,0,6,0"/>
+                                        <ComboBox x:Name="RiskFilterCombo" Grid.Column="4" SelectionChanged="TweakFilter_Changed"/>
+                                    </Grid>
+
+                                    <Grid Margin="0,8,0,0">
+                                        <Grid.ColumnDefinitions>
+                                            <ColumnDefinition Width="*"/>
+                                            <ColumnDefinition Width="Auto"/>
+                                        </Grid.ColumnDefinitions>
+                                        <StackPanel Orientation="Horizontal" VerticalAlignment="Center">
+                                            <Button Content="+ Stage Safe" Style="{DynamicResource SecondaryButton}" Padding="10,5" FontSize="11.5" Click="StageSafeBtn_Click" Margin="0,0,6,0"/>
+                                            <Button Content="+ Stage Balanced" Style="{DynamicResource SecondaryButton}" Padding="10,5" FontSize="11.5" Click="StageBalancedBtn_Click" Margin="0,0,6,0"/>
+                                            <Button x:Name="ApplyVisibleCategoryBtn" Content="+ Stage Visible" Style="{DynamicResource SecondaryButton}" Padding="10,5" FontSize="11.5" Click="StageVisibleBtn_Click" Margin="0,0,6,0"/>
+                                            <Button Content="Preview Dry-Run" Style="{DynamicResource SecondaryButton}" Padding="10,5" FontSize="11.5" Click="PreviewVisibleTab_Click" Margin="0,0,6,0"/>
+                                            <Button Content="Refresh" Style="{DynamicResource SecondaryButton}" Padding="10,5" FontSize="11.5" Click="RefreshTweakStatesBtn_Click"/>
+                                        </StackPanel>
+                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                            <CheckBox x:Name="InstantApplyCheck" Content="Instant Apply" FontSize="11.5" Margin="0,0,12,0"
+                                                      ToolTip="Apply safe/moderate switches immediately instead of staging into a review batch"/>
+                                            <Button x:Name="ExpertModePillBtn" Content="Expert: Locked" Style="{DynamicResource SecondaryButton}" Padding="10,5" FontSize="11.5" Click="ExpertModePillBtn_Click"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </StackPanel>
+                            </Border>
+
+                            <!-- Virtualized Tweak List -->
+                            <Border Grid.Row="1" Style="{DynamicResource LiquidGlassPanel}" Padding="8">
+                                <ListView x:Name="TweakListView" Background="Transparent" BorderThickness="0"
+                                          ScrollViewer.HorizontalScrollBarVisibility="Disabled"
+                                          VirtualizingPanel.IsVirtualizing="True" VirtualizingPanel.VirtualizationMode="Recycling"
+                                          VirtualizingPanel.ScrollUnit="Pixel">
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Style="{DynamicResource LiquidGlassCard}" BorderBrush="{Binding CardHighlightBorder}" Padding="14,11" Margin="0,0,0,4">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel>
+                                                        <WrapPanel Orientation="Horizontal">
+                                                            <TextBlock Text="{Binding Name}" FontSize="13.5" FontWeight="SemiBold" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                                            <Border Background="{Binding AppliedBg}" CornerRadius="6" Padding="7,2" Margin="9,1,0,1">
+                                                                <TextBlock Text="{Binding AppliedLabel}" FontSize="10" FontWeight="Bold" Foreground="{Binding AppliedFg}"/>
+                                                            </Border>
+                                                            <Border Background="{Binding RiskBg}" CornerRadius="6" Padding="7,2" Margin="6,1,0,1">
+                                                                <TextBlock Text="{Binding RiskLabel}" FontSize="10" FontWeight="Bold" Foreground="{Binding RiskFg}"/>
+                                                            </Border>
+                                                            <Border Background="#2838BDF8" CornerRadius="6" Padding="7,2" Margin="6,1,0,1" Visibility="{Binding RebootBadgeVisibility}">
+                                                                <TextBlock Text="REBOOT" FontSize="9.5" FontWeight="Bold" Foreground="#FF7DD3FC"/>
+                                                            </Border>
+                                                            <Border Background="#28EF4444" CornerRadius="6" Padding="7,2" Margin="6,1,0,1" Visibility="{Binding PermanentBadgeVisibility}">
+                                                                <TextBlock Text="PERMANENT" FontSize="9.5" FontWeight="Bold" Foreground="#FFFCA5A5"/>
+                                                            </Border>
+                                                        </WrapPanel>
+                                                        <TextBlock Text="{Binding Description}" Foreground="{DynamicResource TextSecondary}" FontSize="12" Margin="0,4,0,0" TextWrapping="Wrap"/>
+                                                        <TextBlock Text="{Binding GuardrailWarning}" Foreground="#FFFBBF24" FontSize="11" Margin="0,3,0,0" TextWrapping="Wrap" Visibility="{Binding GuardrailVisibility}"/>
+                                                    </StackPanel>
+                                                    <ToggleButton Grid.Column="1" Style="{StaticResource LiquidToggleSwitch}"
+                                                                  IsChecked="{Binding DisplayChecked, Mode=OneWay}"
+                                                                  IsEnabled="{Binding CanQuickAct}"
+                                                                  Opacity="{Binding SwitchOpacity}"
+                                                                  Tag="{Binding}" Click="TweakSwitch_Click"
+                                                                  VerticalAlignment="Center" Margin="14,0,2,0"/>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
+                            </Border>
+
+                            <!-- Floating Pending Changes Batch Bar -->
+                            <Border x:Name="PendingQueueBar" Grid.Row="2" Visibility="Collapsed"
+                                    Style="{DynamicResource LiquidGlassPanel}" BorderBrush="{DynamicResource AccentPrimary}" Background="#FF132236"
+                                    Padding="14,10" Margin="0,10,0,0">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <StackPanel VerticalAlignment="Center">
+                                        <TextBlock x:Name="PendingQueueSummaryText" Text="0 pending changes" FontSize="13.5" FontWeight="SemiBold"/>
+                                        <TextBlock x:Name="PendingQueueSubText" Text="Changes are backed up to SHA-256 Vault before applying." FontSize="11" Foreground="{DynamicResource TextSecondary}"/>
+                                    </StackPanel>
+                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                        <Button Content="Discard" Style="{DynamicResource SecondaryButton}" Padding="12,7" Click="DiscardQueueBtn_Click" Margin="0,0,8,0"/>
+                                        <Button Content="Review Diff" Style="{DynamicResource SecondaryButton}" Padding="12,7" Click="ReviewQueueDiffBtn_Click" Margin="0,0,8,0"/>
+                                        <Button x:Name="ApplyQueueBtn" Content="Apply Changes" Style="{DynamicResource PrimaryButton}" Padding="16,7" Click="ApplyQueueBtn_Click"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </Grid>
+
+                    <!-- SECTION 3: CLEAN & BOOST -->
+                    <Grid x:Name="ViewCleanBoost" Grid.Row="1" Visibility="Collapsed">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <Grid Grid.Row="0" Margin="0,0,0,10">
+                            <StackPanel Orientation="Horizontal">
+                                <RadioButton x:Name="SubTabDiskRam" Content="Disk &amp; RAM" Style="{DynamicResource SubTabButton}" IsChecked="True" Checked="CleanSubTab_Checked"/>
+                                <RadioButton x:Name="SubTabProcesses" Content="Processes &amp; Drain" Style="{DynamicResource SubTabButton}" Checked="CleanSubTab_Checked"/>
+                                <RadioButton x:Name="SubTabServices" Content="Windows Services" Style="{DynamicResource SubTabButton}" Checked="CleanSubTab_Checked"/>
+                                <RadioButton x:Name="SubTabAppsStartup" Content="Apps &amp; Startup" Style="{DynamicResource SubTabButton}" Checked="CleanSubTab_Checked"/>
+                            </StackPanel>
+                            <Button Content="Scan Now" Style="{DynamicResource PrimaryButton}" HorizontalAlignment="Right" Click="ScanAllAdvisorBtn_Click"/>
+                        </Grid>
+
+                        <!-- SubTab 1: Disk & RAM -->
+                        <Grid x:Name="SubViewDiskRam" Grid.Row="1">
+                            <Grid.RowDefinitions>
+                                <RowDefinition Height="Auto"/>
+                                <RowDefinition Height="*"/>
+                            </Grid.RowDefinitions>
+
+                            <Border Grid.Row="0" Style="{DynamicResource LiquidGlassPanel}" Margin="0,0,0,10">
+                                <Grid>
+                                    <StackPanel Margin="0,0,120,0" VerticalAlignment="Center">
+                                        <TextBlock Text="RAM &amp; Standby Cleaner" FontSize="14.5" FontWeight="SemiBold"/>
+                                        <TextBlock x:Name="RamCleanerResultText" Text="Ready" Foreground="{DynamicResource TextSecondary}" FontSize="12" Margin="0,2,0,0"/>
+                                    </StackPanel>
+                                    <Button Content="Trim RAM" Style="{DynamicResource PrimaryButton}" HorizontalAlignment="Right" VerticalAlignment="Center" Click="TrimRamBtn_Click"/>
+                                </Grid>
+                            </Border>
+
+                            <Border Grid.Row="1" Style="{DynamicResource LiquidGlassPanel}">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+                                    <Grid Margin="0,0,0,10">
+                                        <StackPanel>
+                                            <TextBlock Text="System Cache Cleaner" FontSize="14.5" FontWeight="SemiBold"/>
+                                            <TextBlock x:Name="DiskCleanResultText" Text="Click Scan to inspect caches" Foreground="{DynamicResource TextSecondary}" FontSize="11.5"/>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                            <Button Content="Scan" Style="{DynamicResource SecondaryButton}" Click="ScanDiskBtn_Click" Margin="0,0,8,0"/>
+                                            <Button Content="Clean Checked" Style="{DynamicResource PrimaryButton}" Click="CleanDiskBtn_Click"/>
+                                        </StackPanel>
+                                    </Grid>
+                                    <ListView x:Name="DiskListView" Grid.Row="1" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.ScrollUnit="Pixel">
+                                        <ListView.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Style="{DynamicResource LiquidGlassCard}" Padding="11" Margin="0,0,0,4">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <CheckBox IsChecked="{Binding IsSelected}" VerticalAlignment="Center" Margin="0,0,10,0"/>
+                                                        <TextBlock Grid.Column="1" Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                                        <StackPanel Grid.Column="2" HorizontalAlignment="Right" VerticalAlignment="Center">
+                                                            <TextBlock Text="{Binding SizeText}" FontWeight="Bold" Foreground="{DynamicResource AccentPrimary}" HorizontalAlignment="Right"/>
+                                                            <TextBlock Text="{Binding FileCountText}" FontSize="11" Foreground="{DynamicResource TextSecondary}" HorizontalAlignment="Right"/>
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ListView.ItemTemplate>
+                                    </ListView>
+                                </Grid>
+                            </Border>
+                        </Grid>
+
+                        <!-- SubTab 2: Processes & Drain -->
+                        <Border x:Name="SubViewProcesses" Grid.Row="1" Style="{DynamicResource LiquidGlassPanel}" Padding="8" Visibility="Collapsed">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <TextBox x:Name="ProcessSearchBox" Style="{DynamicResource FluentTextBox}" TextChanged="ProcessSearchBox_Changed" ToolTip="Search processes" Margin="4,2,4,8"/>
+                                <ListView x:Name="BloatListView" Grid.Row="1" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.ScrollUnit="Pixel">
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Style="{DynamicResource LiquidGlassCard}" Padding="12,10" Margin="0,0,0,4">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel>
+                                                        <WrapPanel Orientation="Horizontal">
+                                                            <TextBlock Text="{Binding Header}" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                                            <Border Background="{Binding ImpactBg}" CornerRadius="6" Padding="7,2" Margin="8,1,0,1">
+                                                                <TextBlock Text="{Binding ImpactLabel}" FontSize="10" FontWeight="Bold" Foreground="{Binding ImpactFg}"/>
+                                                            </Border>
+                                                            <Border Background="{Binding SafetyBg}" CornerRadius="6" Padding="7,2" Margin="6,1,0,1">
+                                                                <TextBlock Text="{Binding Verdict}" FontSize="10" FontWeight="SemiBold" Foreground="{Binding SafetyFg}"/>
+                                                            </Border>
+                                                        </WrapPanel>
+                                                        <TextBlock Text="{Binding MetricsLine}" Foreground="{DynamicResource AccentPrimary}" FontSize="11.5" FontWeight="SemiBold" Margin="0,3,0,0"/>
+                                                        <TextBlock Text="{Binding Recommendation}" Foreground="{DynamicResource TextSecondary}" FontSize="11.5" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="10,0,0,0">
+                                                        <Button Content="+Watch" Style="{DynamicResource SecondaryButton}" Padding="9,5" FontSize="11.5" Tag="{Binding}" Click="AddProcessToWatchBtn_Click" Margin="0,0,5,0"/>
+                                                        <Button Content="High Prio" Style="{DynamicResource SecondaryButton}" IsEnabled="{Binding CanDisableSafely}" Padding="9,5" FontSize="11.5" Tag="{Binding}" Click="BoostProcessPrioBtn_Click" Margin="0,0,5,0"/>
+                                                        <Button Content="{Binding ActionButtonText}" Style="{DynamicResource DangerButton}" IsEnabled="{Binding CanDisableSafely}" Padding="10,5" FontSize="11.5" Tag="{Binding}" Click="RemediateProcessBtn_Click"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
+                            </Grid>
+                        </Border>
+
+                        <!-- SubTab 3: Windows Services -->
+                        <Border x:Name="SubViewServices" Grid.Row="1" Style="{DynamicResource LiquidGlassPanel}" Padding="8" Visibility="Collapsed">
+                            <Grid>
+                                <Grid.RowDefinitions>
+                                    <RowDefinition Height="Auto"/>
+                                    <RowDefinition Height="*"/>
+                                </Grid.RowDefinitions>
+                                <Grid Margin="4,2,4,8">
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="*"/>
+                                        <ColumnDefinition Width="Auto"/>
+                                    </Grid.ColumnDefinitions>
+                                    <TextBox x:Name="ServiceSearchBox" Style="{DynamicResource FluentTextBox}" TextChanged="ServiceSearchBox_Changed" ToolTip="Search services" Margin="0,0,8,0"/>
+                                    <CheckBox x:Name="ShowAllServicesCheck" Grid.Column="1" Content="Show All Services" VerticalAlignment="Center" Checked="ShowAllServicesCheck_Changed" Unchecked="ShowAllServicesCheck_Changed"/>
+                                </Grid>
+                                <ListView x:Name="ServicesListView" Grid.Row="1" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.ScrollUnit="Pixel">
+                                    <ListView.ItemTemplate>
+                                        <DataTemplate>
+                                            <Border Style="{DynamicResource LiquidGlassCard}" Padding="12,10" Margin="0,0,0,4">
+                                                <Grid>
+                                                    <Grid.ColumnDefinitions>
+                                                        <ColumnDefinition Width="*"/>
+                                                        <ColumnDefinition Width="Auto"/>
+                                                    </Grid.ColumnDefinitions>
+                                                    <StackPanel>
+                                                        <WrapPanel Orientation="Horizontal">
+                                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                                            <Border Background="{Binding StatusBg}" CornerRadius="6" Padding="7,2" Margin="8,1,0,1">
+                                                                <TextBlock Text="{Binding StatusLabel}" FontSize="10" FontWeight="Bold" Foreground="{Binding StatusFg}"/>
+                                                            </Border>
+                                                        </WrapPanel>
+                                                        <TextBlock Text="{Binding Reason}" Foreground="{DynamicResource TextSecondary}" FontSize="11.5" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                                        <TextBlock Text="{Binding GuardrailWarning}" Foreground="#FFFBBF24" FontSize="11" TextWrapping="Wrap" Margin="0,2,0,0" Visibility="{Binding GuardrailVisibility}"/>
+                                                    </StackPanel>
+                                                    <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="12,0,0,0">
+                                                        <Button Content="{Binding PrimaryActionText}" Style="{DynamicResource SecondaryButton}" IsEnabled="{Binding Service.CanDisableSafely}" Padding="10,5" FontSize="11.5" Tag="{Binding}" Click="ServiceActionBtn_Click" Margin="0,0,5,0"/>
+                                                        <Button Content="Disable" Style="{DynamicResource DangerButton}" IsEnabled="{Binding Service.CanDisableSafely}" Padding="9,5" FontSize="11.5" Tag="{Binding}" Click="ForceDisableServiceBtn_Click" Margin="0,0,5,0"/>
+                                                        <Button Content="Manual" Style="{DynamicResource SecondaryButton}" IsEnabled="{Binding Service.CanDisableSafely}" Padding="9,5" FontSize="11.5" Tag="{Binding}" Click="RestoreServiceBtn_Click"/>
+                                                    </StackPanel>
+                                                </Grid>
+                                            </Border>
+                                        </DataTemplate>
+                                    </ListView.ItemTemplate>
+                                </ListView>
+                            </Grid>
+                        </Border>
+
+                        <!-- SubTab 4: Installed Apps & Startup -->
+                        <Grid x:Name="SubViewAppsStartup" Grid.Row="1" Visibility="Collapsed">
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="1.25*"/>
+                            </Grid.ColumnDefinitions>
+
+                            <Border Grid.Column="0" Style="{DynamicResource LiquidGlassPanel}" Margin="0,0,10,0">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+                                    <Grid Margin="0,0,0,8">
+                                        <TextBlock Text="Installed Apps" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        <CheckBox x:Name="ShowAllAppsCheck" Content="All Apps" HorizontalAlignment="Right" VerticalAlignment="Center" Checked="ShowAllAppsCheck_Changed" Unchecked="ShowAllAppsCheck_Changed"/>
+                                    </Grid>
+                                    <TextBox x:Name="AppSearchBox" Grid.Row="1" Style="{DynamicResource FluentTextBox}" TextChanged="AppSearchBox_Changed" ToolTip="Search apps" Margin="0,0,0,8"/>
+                                    <ListView x:Name="BloatAppsListView" Grid.Row="2" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.ScrollUnit="Pixel">
+                                        <ListView.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Style="{DynamicResource LiquidGlassCard}" Padding="11" Margin="0,0,0,4">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <StackPanel>
+                                                            <WrapPanel Orientation="Horizontal">
+                                                                <TextBlock Text="{Binding DisplayName}" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                                                <Border Background="{Binding StatusBg}" CornerRadius="6" Padding="6,2" Margin="8,1,0,1">
+                                                                    <TextBlock Text="{Binding StateBadge}" FontSize="10" FontWeight="Bold" Foreground="{Binding StatusFg}"/>
+                                                                </Border>
+                                                            </WrapPanel>
+                                                            <TextBlock Text="{Binding Description}" Foreground="{DynamicResource TextSecondary}" FontSize="11" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                                        </StackPanel>
+                                                        <Button Grid.Column="1" Content="Uninstall" Style="{DynamicResource DangerButton}" IsEnabled="{Binding CanRemove}" Padding="10,5" FontSize="11.5" Tag="{Binding}" Click="RemoveBloatAppBtn_Click" VerticalAlignment="Center" Margin="8,0,0,0"/>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ListView.ItemTemplate>
+                                    </ListView>
+                                </Grid>
+                            </Border>
+
+                            <Border Grid.Column="1" Style="{DynamicResource LiquidGlassPanel}">
+                                <Grid>
+                                    <Grid.RowDefinitions>
+                                        <RowDefinition Height="Auto"/>
+                                        <RowDefinition Height="*"/>
+                                    </Grid.RowDefinitions>
+                                    <Grid Margin="0,0,0,10">
+                                        <TextBlock Text="Startup Entries" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        <Button Content="Refresh" Style="{DynamicResource SecondaryButton}" HorizontalAlignment="Right" Click="RefreshStartupBtn_Click"/>
+                                    </Grid>
+                                    <ListView x:Name="StartupListView" Grid.Row="1" Background="Transparent" BorderThickness="0" ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.ScrollUnit="Pixel">
+                                        <ListView.ItemTemplate>
+                                            <DataTemplate>
+                                                <Border Style="{DynamicResource LiquidGlassCard}" Padding="11" Margin="0,0,0,4">
+                                                    <Grid>
+                                                        <Grid.ColumnDefinitions>
+                                                            <ColumnDefinition Width="*"/>
+                                                            <ColumnDefinition Width="Auto"/>
+                                                        </Grid.ColumnDefinitions>
+                                                        <StackPanel>
+                                                            <WrapPanel Orientation="Horizontal">
+                                                                <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap" VerticalAlignment="Center"/>
+                                                                <Border Background="{Binding StateBg}" CornerRadius="6" Padding="6,2" Margin="8,1,0,1">
+                                                                    <TextBlock Text="{Binding StateText}" FontSize="10" FontWeight="Bold" Foreground="{Binding StateFg}"/>
+                                                                </Border>
+                                                            </WrapPanel>
+                                                            <TextBlock Text="{Binding Command}" ToolTip="{Binding Command}" Foreground="{DynamicResource TextSecondary}" FontSize="11" TextTrimming="CharacterEllipsis" Margin="0,3,0,0"/>
+                                                        </StackPanel>
+                                                        <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center" Margin="8,0,0,0">
+                                                            <Button Content="{Binding ToggleText}" Style="{DynamicResource SecondaryButton}" Padding="9,5" FontSize="11.5" Tag="{Binding}" Click="ToggleStartupBtn_Click" Margin="0,0,4,0"/>
+                                                            <Button Content="Delete" Style="{DynamicResource DangerButton}" Padding="9,5" FontSize="11.5" Tag="{Binding}" Click="DeleteStartupBtn_Click"/>
+                                                        </StackPanel>
+                                                    </Grid>
+                                                </Border>
+                                            </DataTemplate>
+                                        </ListView.ItemTemplate>
+                                    </ListView>
+                                </Grid>
+                            </Border>
+                        </Grid>
+                    </Grid>
+
+                    <!-- SECTION 4: LAB & SAFETY -->
+                    <Grid x:Name="ViewLabSafety" Grid.Row="1" Visibility="Collapsed">
+                        <Grid.RowDefinitions>
+                            <RowDefinition Height="Auto"/>
+                            <RowDefinition Height="*"/>
+                        </Grid.RowDefinitions>
+
+                        <StackPanel Grid.Row="0" Orientation="Horizontal" Margin="0,0,0,10">
+                            <RadioButton x:Name="SubTabAutopilot" Content="Auto-Boost &amp; Boot" Style="{DynamicResource SubTabButton}" IsChecked="True" Checked="LabSubTab_Checked"/>
+                            <RadioButton x:Name="SubTabDnsTools" Content="DNS &amp; Tools" Style="{DynamicResource SubTabButton}" Checked="LabSubTab_Checked"/>
+                            <RadioButton x:Name="SubTabVaultDrift" Content="Vault, Drift &amp; Log" Style="{DynamicResource SubTabButton}" Checked="LabSubTab_Checked"/>
+                        </StackPanel>
+
+                        <!-- Lab SubTab 1: Auto-Boost & Boot -->
+                        <ScrollViewer x:Name="SubViewAutopilot" Grid.Row="1" VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <Border Style="{DynamicResource LiquidGlassPanel}" Margin="0,0,0,10">
+                                    <Grid>
+                                        <StackPanel>
+                                            <StackPanel Orientation="Horizontal">
+                                                <TextBlock Text="Adaptive AC / Battery Power Autopilot" FontSize="14.5" FontWeight="SemiBold"/>
+                                                <Border Background="#2822C55E" CornerRadius="6" Padding="7,2" Margin="8,0,0,0">
+                                                    <TextBlock x:Name="PowerTelemetryBadgeText" Text="AC Power" FontSize="10" FontWeight="Bold" Foreground="#FF4ADE80"/>
+                                                </Border>
+                                            </StackPanel>
+                                            <TextBlock Text="Best Performance on AC • Balanced on Battery" Foreground="{DynamicResource TextSecondary}" FontSize="11.5" Margin="0,3,0,0"/>
+                                        </StackPanel>
+                                        <CheckBox x:Name="AcBatteryAutopilotCheck" Content="Enable" HorizontalAlignment="Right" VerticalAlignment="Center" Checked="AutopilotOption_Changed" Unchecked="AutopilotOption_Changed"/>
+                                    </Grid>
+                                </Border>
+
+                                <Border Style="{DynamicResource LiquidGlassPanel}" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,8">
+                                            <TextBlock Text="App &amp; Game Auto-Boost Watchdog" FontSize="14.5" FontWeight="SemiBold"/>
+                                            <Border Background="{DynamicResource AccentSoft}" CornerRadius="6" Padding="8,2" Margin="10,0,0,0">
+                                                <TextBlock x:Name="AutoBoostStatusText" Text="IDLE" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource AccentPrimary}"/>
+                                            </Border>
+                                        </StackPanel>
+                                        <StackPanel Orientation="Horizontal" Margin="0,0,0,10">
+                                            <CheckBox x:Name="AppAutoBoostCheck" Content="Enable Auto-Boost" Margin="0,0,18,0" Checked="AutopilotOption_Changed" Unchecked="AutopilotOption_Changed"/>
+                                            <CheckBox x:Name="HighPriorityBoostCheck" Content="HIGH CPU Priority" Checked="AutopilotOption_Changed" Unchecked="AutopilotOption_Changed"/>
+                                        </StackPanel>
+                                        <Grid Margin="0,0,0,8">
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <TextBox x:Name="AddWatchExeBox" Style="{DynamicResource FluentTextBox}" ToolTip="e.g. cs2.exe" Margin="0,0,8,0"/>
+                                            <Button Grid.Column="1" Content="Add .exe" Style="{DynamicResource PrimaryButton}" Click="AddWatchExeBtn_Click" Margin="0,0,8,0"/>
+                                            <Button Grid.Column="2" Content="Remove" Style="{DynamicResource DangerButton}" Click="RemoveWatchExeBtn_Click"/>
+                                        </Grid>
+                                        <ListView x:Name="WatchedExesListView" MinHeight="48" Background="Transparent" BorderThickness="0"
+                                                  ScrollViewer.VerticalScrollBarVisibility="Disabled" ScrollViewer.HorizontalScrollBarVisibility="Disabled">
+                                            <ListView.ItemsPanel>
+                                                <ItemsPanelTemplate>
+                                                    <WrapPanel Orientation="Horizontal"/>
+                                                </ItemsPanelTemplate>
+                                            </ListView.ItemsPanel>
+                                            <ListView.ItemContainerStyle>
+                                                <Style TargetType="ListViewItem" BasedOn="{StaticResource {x:Type ListViewItem}}">
+                                                    <Setter Property="HorizontalContentAlignment" Value="Left"/>
+                                                    <Setter Property="Padding" Value="0"/>
+                                                </Style>
+                                            </ListView.ItemContainerStyle>
+                                            <ListView.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Style="{DynamicResource LiquidGlassCard}" Padding="10,5" Margin="0,0,6,6">
+                                                        <TextBlock Text="{Binding}" FontSize="12" FontWeight="SemiBold"/>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ListView.ItemTemplate>
+                                        </ListView>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Style="{DynamicResource LiquidGlassPanel}">
+                                    <StackPanel>
+                                        <Grid Margin="0,0,0,8">
+                                            <StackPanel Margin="0,0,140,0">
+                                                <TextBlock Text="Boot Timeline Forensics" FontSize="14.5" FontWeight="SemiBold"/>
+                                                <TextBlock x:Name="BootForensicsSummaryText" Text="Analyze exact boot timings" Foreground="{DynamicResource TextSecondary}" FontSize="11.5" Margin="0,2,0,0"/>
+                                            </StackPanel>
+                                            <Button Content="Analyze Boot" Style="{DynamicResource PrimaryButton}" HorizontalAlignment="Right" VerticalAlignment="Center" Click="AnalyzeBootBtn_Click"/>
+                                        </Grid>
+                                        <ListView x:Name="BootCulpritsListView" MaxHeight="260" Background="Transparent" BorderThickness="0"
+                                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled" VirtualizingPanel.ScrollUnit="Pixel"
+                                                  PreviewMouseWheel="NestedList_PreviewMouseWheel">
+                                            <ListView.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Style="{DynamicResource LiquidGlassCard}" Padding="10" Margin="0,0,0,4">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="*"/>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <StackPanel>
+                                                                <TextBlock Text="{Binding Name}" FontWeight="SemiBold" FontSize="13" TextWrapping="Wrap"/>
+                                                                <TextBlock Text="{Binding Advice}" Foreground="{DynamicResource TextSecondary}" FontSize="11" TextWrapping="Wrap" Margin="0,2,0,0"/>
+                                                            </StackPanel>
+                                                            <TextBlock Grid.Column="1" Text="{Binding TimingText}" Foreground="#FFFBBF24" FontWeight="Bold" VerticalAlignment="Center"/>
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ListView.ItemTemplate>
+                                        </ListView>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <!-- Lab SubTab 2: DNS & Tools -->
+                        <ScrollViewer x:Name="SubViewDnsTools" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <Border Style="{DynamicResource LiquidGlassPanel}" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <TextBlock Text="System Tools" FontSize="14.5" FontWeight="SemiBold" Margin="0,0,0,10"/>
+                                        <UniformGrid Columns="4">
+                                            <Button Content="Flush DNS" Style="{DynamicResource SecondaryButton}" Margin="0,0,6,0" Click="FlushDnsBtn_Click"/>
+                                            <Button Content="SSD TRIM" Style="{DynamicResource SecondaryButton}" Margin="0,0,6,0" Click="SsdTrimBtn_Click"/>
+                                            <Button Content="DISM Check" Style="{DynamicResource SecondaryButton}" Margin="0,0,6,0" Click="DismCheckBtn_Click"/>
+                                            <Button Content="Restore Point" Style="{DynamicResource SecondaryButton}" Click="ManualRestorePointBtn_Click"/>
+                                        </UniformGrid>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Style="{DynamicResource LiquidGlassPanel}">
+                                    <StackPanel>
+                                        <Grid Margin="0,0,0,10">
+                                            <TextBlock Text="DNS Latency Benchmark" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                <Button Content="Benchmark" Style="{DynamicResource SecondaryButton}" Click="BenchmarkDnsBtn_Click" Margin="0,0,8,0"/>
+                                                <Button Content="Reset DHCP" Style="{DynamicResource SecondaryButton}" Click="ResetDnsBtn_Click"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <ListView x:Name="DnsListView" Background="Transparent" BorderThickness="0"
+                                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled" ScrollViewer.VerticalScrollBarVisibility="Disabled">
+                                            <ListView.ItemTemplate>
+                                                <DataTemplate>
+                                                    <Border Style="{DynamicResource LiquidGlassCard}" Padding="10" Margin="0,0,0,4">
+                                                        <Grid>
+                                                            <Grid.ColumnDefinitions>
+                                                                <ColumnDefinition Width="*"/>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                                <ColumnDefinition Width="Auto"/>
+                                                            </Grid.ColumnDefinitions>
+                                                            <TextBlock Text="{Binding Title}" FontWeight="SemiBold" FontSize="13" VerticalAlignment="Center"/>
+                                                            <TextBlock Grid.Column="1" Text="{Binding LatencyText}" Foreground="{DynamicResource AccentPrimary}" FontWeight="Bold" VerticalAlignment="Center" Margin="0,0,14,0"/>
+                                                            <Button Grid.Column="2" Content="Apply" Style="{DynamicResource SecondaryButton}" Tag="{Binding}" Click="ApplyDnsRowBtn_Click"/>
+                                                        </Grid>
+                                                    </Border>
+                                                </DataTemplate>
+                                            </ListView.ItemTemplate>
+                                        </ListView>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+
+                        <!-- Lab SubTab 3: Vault, Drift & Log -->
+                        <ScrollViewer x:Name="SubViewVaultDrift" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                            <StackPanel>
+                                <Border Style="{DynamicResource LiquidGlassPanel}" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <Grid>
+                                            <TextBlock Text="Windows Update Drift Guard" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                <Button Content="Scan Drift" Style="{DynamicResource SecondaryButton}" Click="ScanDriftBtn_Click" Margin="0,0,8,0"/>
+                                                <Button x:Name="ReapplyDriftBtn" Content="Re-Apply" Style="{DynamicResource PrimaryButton}" IsEnabled="False" Click="ReapplyDriftBtn_Click"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <CheckBox x:Name="DriftTaskCheck" Content="Weekly Scheduled Check" Margin="0,10,0,6" Checked="DriftTaskCheck_Changed" Unchecked="DriftTaskCheck_Changed"/>
+                                        <TextBlock x:Name="DriftStatusText" Text="Ready" Foreground="{DynamicResource TextSecondary}" FontSize="11.5" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Style="{DynamicResource LiquidGlassPanel}" Margin="0,0,0,10">
+                                    <StackPanel>
+                                        <Grid Margin="0,0,0,8">
+                                            <TextBlock Text="Backup &amp; Revert Vault" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                            <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                                <Button Content="Refresh" Style="{DynamicResource SecondaryButton}" Click="RefreshVaultBtn_Click" Margin="0,0,8,0"/>
+                                                <Button Content="Revert Snapshot" Style="{DynamicResource DangerButton}" Click="RevertSnapshotBtn_Click"/>
+                                            </StackPanel>
+                                        </Grid>
+                                        <ListView x:Name="VaultListView" MaxHeight="160" Background="Transparent" BorderThickness="0"
+                                                  ScrollViewer.HorizontalScrollBarVisibility="Disabled" PreviewMouseWheel="NestedList_PreviewMouseWheel">
+                                            <ListView.ItemTemplate>
+                                                <DataTemplate>
+                                                    <TextBlock Text="{Binding DisplayText}" Foreground="{DynamicResource TextPrimary}" TextWrapping="Wrap" Padding="4"/>
+                                                </DataTemplate>
+                                            </ListView.ItemTemplate>
+                                        </ListView>
+                                        <TextBlock x:Name="VaultStatusText" Text="" Foreground="{DynamicResource AccentPrimary}" FontSize="11.5" Margin="0,6,0,0" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Border>
+
+                                <Border Style="{DynamicResource LiquidGlassPanel}" Margin="0,0,0,10">
+                                    <Grid>
+                                        <TextBlock Text="Profiles" FontSize="14.5" FontWeight="SemiBold" VerticalAlignment="Center"/>
+                                        <StackPanel Orientation="Horizontal" HorizontalAlignment="Right">
+                                            <Button Content="Export (.json)" Style="{DynamicResource SecondaryButton}" Click="ExportProfileBtn_Click" Margin="0,0,8,0"/>
+                                            <Button Content="Import (.json)" Style="{DynamicResource PrimaryButton}" Click="ImportProfileBtn_Click"/>
+                                        </StackPanel>
+                                    </Grid>
+                                </Border>
+
+                                <Border Style="{DynamicResource LiquidGlassPanel}">
+                                    <StackPanel>
+                                        <TextBlock Text="Activity Log" FontSize="14.5" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                        <TextBox x:Name="ActivityLogBox" Height="130" IsReadOnly="True" TextWrapping="Wrap" VerticalScrollBarVisibility="Auto"
+                                                 Background="{DynamicResource GlassInputBg}" BorderBrush="{DynamicResource GlassSpecularBorder}" BorderThickness="1"
+                                                 Foreground="{DynamicResource TextSecondary}" FontFamily="Consolas" FontSize="11.5" Padding="8"/>
+                                    </StackPanel>
+                                </Border>
+                            </StackPanel>
+                        </ScrollViewer>
+                    </Grid>
+
+                    <!-- SECTION 5: ABOUT & AUTHOR DETAILS -->
+                    <ScrollViewer x:Name="ViewAbout" Grid.Row="1" Visibility="Collapsed" VerticalScrollBarVisibility="Auto">
+                        <StackPanel>
+                            <Border Style="{DynamicResource LiquidGlassPanel}" Margin="0,0,0,10" Padding="18">
+                                <Grid>
+                                    <Grid.ColumnDefinitions>
+                                        <ColumnDefinition Width="Auto"/>
+                                        <ColumnDefinition Width="*"/>
+                                    </Grid.ColumnDefinitions>
+                                    <Image Width="56" Height="56" RenderOptions.BitmapScalingMode="HighQuality" Margin="0,0,16,0" VerticalAlignment="Center">
+                                        <Image.Source>
+                                            <BitmapImage UriSource="pack://application:,,,/FlashOptimizer;component/Assets/flash_optimizer_256.png" DecodePixelWidth="112"/>
+                                        </Image.Source>
+                                    </Image>
+                                    <StackPanel Grid.Column="1" VerticalAlignment="Center">
+                                        <WrapPanel Orientation="Horizontal">
+                                            <TextBlock Text="Flash Optimizer" FontSize="20" FontWeight="Bold" VerticalAlignment="Center"/>
+                                            <Border Background="#FF172B42" CornerRadius="6" Padding="8,2" Margin="10,0,0,0" VerticalAlignment="Center">
+                                                <TextBlock Text="v1.0.0" FontSize="10.5" FontWeight="Bold" Foreground="{DynamicResource AccentPrimary}"/>
+                                            </Border>
+                                        </WrapPanel>
+                                        <TextBlock Text="Zero Bloat. Pure Speed." FontSize="13" FontWeight="SemiBold" Foreground="{DynamicResource AccentPrimary}" Margin="0,3,0,4"/>
+                                        <TextBlock Text="Lightweight Windows 11 system optimizer, debloater, and live performance analyzer built with .NET 9 WPF and a native Rust Win32 engine."
+                                                   Foreground="{DynamicResource TextSecondary}" FontSize="12" TextWrapping="Wrap"/>
+                                    </StackPanel>
+                                </Grid>
+                            </Border>
+
+                            <Border Style="{DynamicResource LiquidGlassPanel}" Margin="0,0,0,10" Padding="18">
+                                <StackPanel>
+                                    <TextBlock Text="Developer &amp; Repository" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,12"/>
+
+                                    <Border Style="{DynamicResource LiquidGlassCard}" Padding="14" Margin="0,0,0,8">
+                                        <Grid>
+                                            <StackPanel>
+                                                <TextBlock Text="CREATED BY" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}"/>
+                                                <TextBlock Text="Mohamed Rihsab" FontSize="16" FontWeight="Bold" Margin="0,3,0,2"/>
+                                                <TextBlock Text="Windows 11 Performance &amp; Systems Software Author" FontSize="12" Foreground="{DynamicResource TextSecondary}"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+
+                                    <Border Style="{DynamicResource LiquidGlassCard}" Padding="14">
+                                        <Grid>
+                                            <Grid.ColumnDefinitions>
+                                                <ColumnDefinition Width="*"/>
+                                                <ColumnDefinition Width="Auto"/>
+                                            </Grid.ColumnDefinitions>
+                                            <StackPanel VerticalAlignment="Center" Margin="0,0,12,0">
+                                                <TextBlock Text="GITHUB REPOSITORY" FontSize="10" FontWeight="Bold" Foreground="{DynamicResource TextSecondary}"/>
+                                                <TextBlock x:Name="AboutRepoText" Text="https://github.com/mohamedrihsab/Flash-Optimizer" FontSize="13.5" FontWeight="SemiBold" Foreground="{DynamicResource AccentPrimary}" TextWrapping="Wrap" Margin="0,3,0,0"/>
+                                            </StackPanel>
+                                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                                <Button Content="Copy URL" Style="{DynamicResource SecondaryButton}" Padding="11,6" Margin="0,0,8,0" Click="CopyRepoUrlBtn_Click"/>
+                                                <Button Content="Open GitHub" Style="{DynamicResource PrimaryButton}" Padding="12,6" Click="OpenRepoBtn_Click"/>
+                                            </StackPanel>
+                                        </Grid>
+                                    </Border>
+                                </StackPanel>
+                            </Border>
+
+                            <Border Style="{DynamicResource LiquidGlassPanel}" Padding="18">
+                                <StackPanel>
+                                    <TextBlock Text="Architecture &amp; Safety" FontSize="15" FontWeight="SemiBold" Margin="0,0,0,8"/>
+                                    <TextBlock Text="• Hybrid .NET 9 WPF UI + Native Rust Win32 Engine (fluidopt_core.dll &amp; flashopt-cli.exe)" Foreground="{DynamicResource TextSecondary}" FontSize="12" Margin="0,0,0,4" TextWrapping="Wrap"/>
+                                    <TextBlock Text="• 65 Verified Windows 11 Optimizations across Safe, Balanced, Aggressive &amp; Expert modes" Foreground="{DynamicResource TextSecondary}" FontSize="12" Margin="0,0,0,4" TextWrapping="Wrap"/>
+                                    <TextBlock Text="• Automatic XPRESS-compressed &amp; SHA-256 verified Rollback Vault prior to batch changes" Foreground="{DynamicResource TextSecondary}" FontSize="12" Margin="0,0,0,4" TextWrapping="Wrap"/>
+                                    <TextBlock Text="• 100% Local execution — zero cloud telemetry, zero background adware" Foreground="{DynamicResource TextSecondary}" FontSize="12" TextWrapping="Wrap"/>
+                                </StackPanel>
+                            </Border>
+                        </StackPanel>
+                    </ScrollViewer>
+
+                    <!-- PERSISTENT BOTTOM FEEDBACK BAR + APP RAM METER -->
+                    <Border Grid.Row="2" Style="{DynamicResource LiquidGlassPanel}" Padding="12,7" Margin="0,10,0,0" CornerRadius="11">
+                        <Grid>
+                            <Grid.ColumnDefinitions>
+                                <ColumnDefinition Width="*"/>
+                                <ColumnDefinition Width="Auto"/>
+                            </Grid.ColumnDefinitions>
+                            <Grid VerticalAlignment="Center" Margin="0,0,12,0">
+                                <Grid.ColumnDefinitions>
+                                    <ColumnDefinition Width="Auto"/>
+                                    <ColumnDefinition Width="*"/>
+                                </Grid.ColumnDefinitions>
+                                <Border x:Name="StatusDot" Width="8" Height="8" CornerRadius="4" Background="#FF4ADE80" VerticalAlignment="Center" Margin="0,0,8,0"/>
+                                <TextBlock x:Name="BottomStatusText" Grid.Column="1" Text="Ready" FontSize="11.5" Foreground="{DynamicResource TextSecondary}" TextTrimming="CharacterEllipsis" VerticalAlignment="Center"/>
+                            </Grid>
+                            <StackPanel Grid.Column="1" Orientation="Horizontal" VerticalAlignment="Center">
+                                <TextBlock x:Name="SelfRamText" Text="App RAM: -- MB" FontSize="11" Foreground="{DynamicResource AccentPrimary}" FontWeight="SemiBold" VerticalAlignment="Center" Margin="0,0,12,0"/>
+                                <Button Content="Windows Security" Style="{DynamicResource SecondaryButton}" Padding="9,4" FontSize="11" Click="OpenWindowsSecurityBtn_Click"/>
+                            </StackPanel>
+                        </Grid>
+                    </Border>
+                </Grid>
+            </Grid>
+        </Grid>
+    </Grid>
+</Window>

@@ -1,0 +1,35 @@
+<Project Sdk="Microsoft.NET.Sdk">
+  <PropertyGroup>
+    <OutputType>WinExe</OutputType>
+    <AssemblyName>FlashOptimizer</AssemblyName>
+    <RootNamespace>FluidOpt.App</RootNamespace>
+    <UseWPF>true</UseWPF>
+    <ApplicationManifest>app.manifest</ApplicationManifest>
+    <ApplicationIcon>..\..\assets\flash_optimizer.ico</ApplicationIcon>
+    <StartupObject>FluidOpt.App.Program</StartupObject>
+    <AllowUnsafeBlocks>true</AllowUnsafeBlocks>
+    <ServerGarbageCollection>false</ServerGarbageCollection>
+    <ConcurrentGarbageCollection>false</ConcurrentGarbageCollection>
+    <RetainVMGarbageCollection>false</RetainVMGarbageCollection>
+  </PropertyGroup>
+
+  <ItemGroup>
+    <ProjectReference Include="..\FluidOpt.Core\FluidOpt.Core.csproj" />
+  </ItemGroup>
+
+  <ItemGroup>
+    <Resource Include="..\..\assets\flash_optimizer.ico">
+      <Link>Assets\flash_optimizer.ico</Link>
+    </Resource>
+    <Resource Include="..\..\assets\flash_optimizer_256.png">
+      <Link>Assets\flash_optimizer_256.png</Link>
+    </Resource>
+  </ItemGroup>
+
+  <ItemGroup>
+    <None Include="..\..\rust\fluidopt_core\target\release\fluidopt_core.dll"
+          Link="fluidopt_core.dll"
+          CopyToOutputDirectory="PreserveNewest"
+          Condition="Exists('..\..\rust\fluidopt_core\target\release\fluidopt_core.dll')" />
+  </ItemGroup>
+</Project>

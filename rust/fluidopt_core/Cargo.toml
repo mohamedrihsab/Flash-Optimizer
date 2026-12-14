@@ -1,0 +1,19 @@
+[package]
+name = "fluidopt_core"
+version = "1.0.0"
+edition = "2021"
+description = "Zero-dependency native Win32/NTAPI optimization, telemetry, disk scanning, privilege, and checksummed vault engine for FluidOpt"
+
+[lib]
+name = "fluidopt_core"
+crate-type = ["cdylib", "rlib"]
+
+[[bin]]
+name = "flashopt-cli"
+path = "src/bin/fluidopt_cli.rs"
+
+[profile.release]
+opt-level = 3
+lto = "thin"
+codegen-units = 1
+strip = "symbols"
