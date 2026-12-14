@@ -61,3 +61,32 @@ pwsh -NoProfile -ExecutionPolicy Bypass -File ".\scripts\build.ps1"
 Artifacts are staged under `dist/`:
 - `dist\FlashOptimizerSetup.exe` — Interactive standalone installer
 - `dist\flashopt-cli.exe` — Standalone CLI binary
+
+---
+
+## References & Credits
+
+### Open-Source Windows Optimization References
+Flash Optimizer's tweak catalog includes research and policy/benchmark references from the following open-source Windows projects (see `src/FluidOpt.Core/TweakCatalog.cs`):
+
+- **[AtlasOS (`Atlas-OS/Atlas`)](https://github.com/Atlas-OS/Atlas)** — VBS / HVCI (`EnableVirtualizationBasedSecurity`) gaming & syscall overhead benchmark reference
+- **[ReviOS (`meetrevision/playbook`)](https://github.com/meetrevision/playbook)** — VBS / HVCI gaming & syscall overhead benchmark reference
+- **[Win11Debloat (`Raphire/Win11Debloat`)](https://github.com/Raphire/Win11Debloat)** — Windows Recall (`DISM` / `DisableAIDataAnalysis`) removal and `CloudContent` / `ContentDeliveryManager` sponsored app suppression references
+- **[Sophia Script for Windows (`farag2/Sophia-Script-for-Windows`)](https://github.com/farag2/Sophia-Script-for-Windows)** — Windows Defender MAPS / sample-submission privacy policy reference
+
+### Core Stack & Platform APIs
+- **[.NET 9](https://dotnet.microsoft.com/) (WPF)** — Flat dark/light desktop UI, CLI runner, and managed optimization engine (zero external NuGet dependencies)
+- **[Rust](https://www.rust-lang.org/)** — Zero-dependency native Win32/NTAPI core (`fluidopt_core.dll`), CLI (`flashopt-cli.exe`), and GUI installer (`FlashOptimizerSetup.exe`)
+- **Windows Native APIs:**
+  - `cabinet.dll` (`COMPRESS_ALGORITHM_XPRESS_HUFF`) — XPRESS Huffman compression for Rollback Vault snapshots and installer payload packing
+  - `bcrypt.dll` (`BCRYPT_SHA256_ALGORITHM`) — CNG SHA-256 verification for Rollback Vault integrity
+  - `ntdll.dll` (`NtQueryTimerResolution`, `NtSetTimerResolution`, `NtSetSystemInformation`) — Timer resolution and standby memory list management
+  - `dwmapi.dll` (`DwmSetWindowAttribute`) — Windows 11 dark mode and rounded window corner styling
+  - `advapi32.dll` (`TrustedInstaller` service & token elevation) — Expert Mode system-level operations
+  - `dism.exe` & `IOCTL_STORAGE_QUERY_PROPERTY` — Windows feature/reserved storage management and SSD seek-penalty detection
+
+### Built-In DNS Benchmark & Switcher Providers
+- **Cloudflare DNS** (`1.1.1.1` / `1.0.0.1`)
+- **Google Public DNS** (`8.8.8.8` / `8.8.4.4`)
+- **Quad9 Security** (`9.9.9.9` / `149.112.112.112`)
+- **AdGuard DNS** (`94.140.14.14` / `94.140.15.15`)
